@@ -1,0 +1,220 @@
+/* IMPORT FONTS */
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Roboto:wght@400;700&family=Share+Tech+Mono&display=swap');
+
+/* BASE */
+body {
+    background-color: #050505;
+    font-family: 'Roboto', sans-serif;
+    color: white;
+}
+
+/* CRT SCANLINE EFFECT */
+.crt-overlay {
+    background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%, 
+        rgba(0, 0, 0, 0.25) 50%
+    ), linear-gradient(
+        90deg, 
+        rgba(255, 0, 0, 0.06), 
+        rgba(0, 255, 0, 0.02), 
+        rgba(0, 0, 255, 0.06)
+    );
+    background-size: 100% 2px, 3px 100%;
+    pointer-events: none;
+    z-index: 9999;
+}
+
+/* CUSTOM SCROLLBAR */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: #000; }
+::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #555; }
+
+/* --- LOGIN / REGISTER FORMS (NEW) --- */
+.retro-card {
+    background: #0a0a0a;
+    border: 1px solid #333;
+    box-shadow: 0 0 30px rgba(0,0,0,0.8);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Efek garis scan berjalan pada kartu login */
+.retro-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 2px;
+    background: linear-gradient(90deg, transparent, #0f0, transparent);
+    animation: scan 3s linear infinite;
+    opacity: 0.5;
+    pointer-events: none;
+}
+@keyframes scan { 0% {top: -10%;} 100% {top: 110%;} }
+
+.retro-input {
+    background: #111;
+    border: 1px solid #333;
+    color: #00ff00; /* Hijau Terminal */
+    font-family: 'Share Tech Mono', monospace;
+    transition: all 0.3s;
+    letter-spacing: 1px;
+}
+.retro-input::placeholder { color: #005500; }
+.retro-input:focus {
+    border-color: #00ff00;
+    background: #051a05;
+    box-shadow: 0 0 10px rgba(0, 255, 0, 0.2);
+    outline: none;
+}
+
+.retro-btn {
+    background: linear-gradient(180deg, #e6b800, #b38f00);
+    border: none;
+    border-bottom: 4px solid #665200;
+    color: black;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 12px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: transform 0.1s, border-bottom 0.1s;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.4);
+}
+.retro-btn:hover { filter: brightness(1.1); }
+.retro-btn:active {
+    transform: translateY(2px);
+    border-bottom: 2px solid #665200;
+}
+
+/* --- MENU CARTRIDGES --- */
+.game-cartridge {
+    background: linear-gradient(145deg, #111, #161616);
+    border: 1px solid #333;
+    border-radius: 8px;
+    padding: 20px;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    height: 180px;
+    justify-content: center;
+}
+
+.game-cartridge:hover {
+    transform: translateY(-4px);
+    background: #1a1a1a;
+}
+
+.cart-icon {
+    font-size: 2.5rem;
+    margin-bottom: 15px;
+    filter: drop-shadow(0 0 5px rgba(255,255,255,0.2));
+}
+
+.cart-info h3 {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 10px;
+    margin-bottom: 5px;
+    line-height: 1.4;
+}
+
+.cart-info p {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: #888;
+}
+
+/* --- STACKER SPECIFIC --- */
+.arcade-cabinet {
+    display: flex;
+    flex-direction: row;
+    background-color: #111;
+    padding: 8px;
+    border: 4px solid #444;
+    border-radius: 8px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.5);
+    gap: 6px;
+    width: fit-content;
+}
+
+.side-column {
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 4px; background: #000; border: 1px solid #333; border-radius: 4px; width: 24px;
+}
+
+.bulb {
+    width: 12px; height: 12px; border-radius: 50%; margin: 2px auto;
+    border: 1px solid #444;
+}
+.bulb.silver { background: #444; }
+.bulb.gold { background: #b8860b; box-shadow: 0 0 5px #b8860b; }
+
+.game-screen-stacker {
+    position: relative;
+    width: 260px; /* Ukuran Fixed agar tidak aneh */
+    height: 480px;
+    background-color: #000033;
+    border: 2px solid #555;
+}
+
+#stacker-board {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    grid-template-rows: repeat(15, 1fr);
+    width: 100%; height: 100%;
+}
+
+.cell { border: 1px solid rgba(255,255,255,0.05); }
+.cell-moving { background-color: #fff; box-shadow: 0 0 10px #fff; }
+.cell-stacked { background-color: #00ffff; box-shadow: 0 0 10px #00ffff; border: 1px solid #fff; }
+.cell-missed { background-color: #ff0000; opacity: 0.5; }
+.cell-win { background-color: #ffd700; box-shadow: 0 0 20px #ffd700; animation: flash 0.5s infinite; }
+
+.prize-banner {
+    position: absolute; width: 100%; text-align: center;
+    font-family: 'Press Start 2P', cursive; font-size: 8px;
+    padding: 2px 0; pointer-events: none; z-index: 10;
+    background: rgba(0,0,0,0.7);
+}
+.major-banner { top: 30px; color: #ffd700; }
+.minor-banner { top: 40%; color: #ccc; }
+
+.arcade-btn-small {
+    background: #e60000;
+    color: white;
+    font-family: 'Press Start 2P';
+    font-size: 10px;
+    padding: 12px 30px;
+    border: none;
+    border-bottom: 4px solid #990000;
+    border-radius: 4px;
+    cursor: pointer;
+}
+.arcade-btn-small:active { transform: translateY(2px); border-bottom: 1px solid #990000; }
+
+/* --- TIC TAC TOE --- */
+.ttt-cell {
+    width: 80px; height: 80px;
+    background: #111;
+    border: 2px solid #333;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Press Start 2P'; font-size: 32px;
+    cursor: pointer; transition: background 0.2s;
+    color: white;
+}
+.ttt-cell:hover { background: #222; }
+.ttt-cell.x { color: #ff4444; text-shadow: 0 0 10px red; }
+.ttt-cell.o { color: #4444ff; text-shadow: 0 0 10px blue; }
+
+/* UTILS */
+.hidden { display: none !important; }
+.glow-text { text-shadow: 0 0 5px rgba(234, 179, 8, 0.8); }
+.status-overlay {
+    position: absolute; inset: 0; background: rgba(0,0,0,0.8);
+    display: flex; align-items: center; justify-content: center; z-index: 50;
+}
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.animate-fade-in { animation: fade-in 0.5s ease-out; }
+@keyframes flash { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }

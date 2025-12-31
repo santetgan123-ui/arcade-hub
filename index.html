@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LOGIN - ARCADE HUB</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-[#050505] min-h-screen flex items-center justify-center overflow-hidden relative">
+
+    <div class="crt-overlay fixed inset-0 z-50"></div>
+    <div class="fixed inset-0 z-0 opacity-20 pointer-events-none" 
+         style="background-image: linear-gradient(#111 1px, transparent 1px), linear-gradient(90deg, #111 1px, transparent 1px); background-size: 20px 20px;">
+    </div>
+
+    <div class="retro-card w-full max-w-md p-8 rounded-lg z-10 mx-4 border-2 border-[#222]">
+        
+        <div class="text-center mb-8 relative">
+            <h1 class="text-3xl font-[Press_Start_2P] text-yellow-400 mb-2 leading-relaxed drop-shadow-[0_0_10px_rgba(234,179,8,0.5)]">
+                ARCADE<span class="text-white">HUB</span>
+            </h1>
+            <div class="flex items-center justify-center gap-2 mt-3">
+                <div class="w-2 h-2 bg-green-500 rounded-full animate-ping"></div>
+                <p class="text-green-500 font-mono text-xs tracking-[0.2em]">> SYSTEM ONLINE_</p>
+            </div>
+        </div>
+        
+        <form id="login-form" class="space-y-6">
+            <div class="group">
+                <label class="block text-gray-500 text-[10px] font-mono mb-1 tracking-wider group-focus-within:text-green-500 transition-colors">USERNAME</label>
+                <div class="relative">
+                    <span class="absolute left-3 top-3 text-gray-600 font-mono">></span>
+                    <input type="text" id="username" placeholder="ENTER ID..." required 
+                        class="retro-input w-full p-3 pl-8 rounded text-sm placeholder-opacity-50">
+                </div>
+            </div>
+            
+            <div class="group">
+                <label class="block text-gray-500 text-[10px] font-mono mb-1 tracking-wider group-focus-within:text-green-500 transition-colors">PASSWORD</label>
+                <div class="relative">
+                    <span class="absolute left-3 top-3 text-gray-600 font-mono">*</span>
+                    <input type="password" id="password" placeholder="ENTER KEY..." required 
+                        class="retro-input w-full p-3 pl-8 rounded text-sm placeholder-opacity-50">
+                </div>
+            </div>
+
+            <button type="submit" id="btn-submit" class="retro-btn w-full py-4 rounded font-bold tracking-widest mt-2 flex items-center justify-center gap-2">
+                <span>INSERT COIN</span> <i class="fas fa-arrow-right animate-pulse"></i>
+            </button>
+        </form>
+
+        <div id="msg-box" class="hidden mt-4 p-3 bg-red-900/30 border border-red-800 text-red-400 text-xs font-mono text-center rounded"></div>
+
+        <div class="mt-8 text-center pt-4 border-t border-[#222]">
+            <p class="text-gray-500 text-xs font-mono">NEW PLAYER?</p>
+            <a href="register.html" class="inline-block mt-2 text-yellow-400 hover:text-yellow-300 text-xs font-[Press_Start_2P] hover:underline decoration-dashed decoration-yellow-600">
+                REGISTER NOW
+            </a>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('login-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const btn = document.getElementById('btn-submit');
+            const msgBox = document.getElementById('msg-box');
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+
+            btn.disabled = true;
+            btn.innerHTML = 'CONNECTING...';
+            msgBox.classList.add('hidden');
+
+            try {
+                // Coba Login ke Server PHP
+                const res = await fetch('login.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: user, password: pass })
+                });
+
+                // Cek jika response bukan JSON valid (Tanda server error/tidak ada PHP)
+                const text = await res.text();
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch (err) {
+                    throw new Error("OFFLINE_MODE");
+                }
+
+                if (data.status === 'success') {
+                    // Login Sukses (Server Online)
+                    btn.innerHTML = 'ACCESS GRANTED';
+                    setTimeout(() => window.location.href = data.redirect, 1000);
+                } else {
+                    // Login Gagal (Password Salah dsb)
+                    throw new Error(data.message);
+                }
+
+            } catch (err) {
+                // JIKA ERROR KONEKSI / PHP TIDAK JALAN -> MASUK DEMO MODE
+                if (err.message === "OFFLINE_MODE" || err.name === "TypeError") {
+                    console.warn("Server not found. Entering Demo Mode.");
+                    
+                    btn.innerHTML = 'DEMO MODE...';
+                    msgBox.innerHTML = "SERVER NOT DETECTED.<br>ENTERING OFFLINE DEMO.";
+                    msgBox.className = "mt-4 p-3 bg-yellow-900/30 border border-yellow-800 text-yellow-400 text-xs font-mono text-center rounded hidden";
+                    msgBox.classList.remove('hidden');
+
+                    // Simpan sesi palsu di browser
+                    sessionStorage.setItem('logged_in', 'true');
+                    sessionStorage.setItem('username', user || 'PLAYER_1');
+                    
+                    setTimeout(() => window.location.href = 'Utama.html', 1500);
+                } else {
+                    // Error biasa (Password salah)
+                    btn.disabled = false;
+                    btn.innerHTML = '<span>INSERT COIN</span> <i class="fas fa-arrow-right"></i>';
+                    msgBox.textContent = "ERROR: " + err.message;
+                    msgBox.className = "mt-4 p-3 bg-red-900/30 border border-red-800 text-red-400 text-xs font-mono text-center rounded hidden";
+                    msgBox.classList.remove('hidden');
+                    
+                    const card = document.querySelector('.retro-card');
+                    card.classList.add('animate-[shake_0.3s_ease-in-out]');
+                    setTimeout(() => card.classList.remove('animate-[shake_0.3s_ease-in-out]'), 300);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

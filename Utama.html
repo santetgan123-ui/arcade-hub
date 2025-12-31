@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STACKER ARCADE HUB</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Roboto:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-[#050505] min-h-screen flex items-center justify-center font-sans overflow-x-hidden">
+
+    <div class="crt-overlay pointer-events-none fixed inset-0 z-50"></div>
+
+    <div class="main-container w-full max-w-6xl p-4 flex flex-col md:flex-row gap-6 items-start justify-center relative z-10">
+        
+        <!-- BAGIAN KIRI: LAYAR UTAMA -->
+        <div class="console-frame flex-1 w-full bg-[#111] border-4 border-[#333] rounded-xl shadow-[0_0_50px_rgba(0,0,0,0.8)] overflow-hidden relative min-h-[600px] flex flex-col">
+            
+            <div class="bg-[#0a0a0a] p-4 border-b border-[#333] flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <div class="w-3 h-3 rounded-full bg-red-500 animate-pulse"></div>
+                    <h1 class="text-yellow-400 font-[Press_Start_2P] text-xs md:text-sm tracking-wider">ARCADE<span class="text-white">HUB</span></h1>
+                </div>
+                <div class="text-[10px] text-gray-500 font-mono" id="system-clock">SYSTEM READY</div>
+            </div>
+
+            <div id="screen-display" class="relative flex-1 bg-[#000022] p-6 flex items-center justify-center overflow-y-auto">
+                
+                <!-- MENU UTAMA -->
+                <div id="game-menu" class="w-full h-full flex flex-col items-center justify-center animate-fade-in">
+                    <h2 class="text-white font-[Press_Start_2P] text-lg mb-8 text-center leading-relaxed">SELECT CARTRIDGE</h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-4xl px-4">
+                        <div class="game-cartridge group border-yellow-500/50 hover:border-yellow-400 hover:shadow-[0_0_20px_rgba(234,179,8,0.4)]" onclick="GameManager.loadGame('stacker')">
+                            <div class="cart-icon text-yellow-400"><i class="fas fa-layer-group"></i></div>
+                            <div class="cart-info">
+                                <h3 class="text-yellow-400">STACKER</h3>
+                                <p>Reflex Tower</p>
+                            </div>
+                        </div>
+
+                        <div class="game-cartridge group border-blue-500/50 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.4)]" onclick="GameManager.loadGame('tictactoe')">
+                            <div class="cart-icon text-blue-400"><i class="fas fa-microchip"></i></div>
+                            <div class="cart-info">
+                                <h3 class="text-blue-400">TIC-TAC-TOE</h3>
+                                <p>Unbeatable AI</p>
+                            </div>
+                        </div>
+
+                        <div class="game-cartridge group border-green-500/50 hover:border-green-400 hover:shadow-[0_0_20px_rgba(34,197,94,0.4)]" onclick="GameManager.loadGame('snake')">
+                            <div class="cart-icon text-green-400"><i class="fas fa-worm"></i></div>
+                            <div class="cart-info">
+                                <h3 class="text-green-400">NEON SNAKE</h3>
+                                <p>Classic Queue</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PLAYGROUND -->
+                <div id="game-playground" class="hidden w-full h-full flex flex-col items-center">
+                    
+                    <div class="w-full flex justify-between items-center mb-4 px-4 border-b border-gray-700/50 pb-2">
+                        <button onclick="GameManager.backToMenu()" class="text-xs text-gray-400 hover:text-white font-mono flex items-center gap-2 transition">
+                            <i class="fas fa-chevron-left"></i> MENU
+                        </button>
+                        <span id="active-game-title" class="text-xs text-yellow-400 font-[Press_Start_2P]">GAME</span>
+                    </div>
+
+                    <!-- STACKER VIEW -->
+                    <div id="game-stacker-view" class="game-view hidden">
+                        <div class="relative transform scale-[0.85] md:scale-100 origin-top">
+                            <div class="arcade-cabinet mx-auto">
+                                <div class="side-column">
+                                    <div class="bulb gold"></div><div class="bulb gold"></div>
+                                    <div class="bulb silver"></div><div class="bulb silver"></div><div class="bulb silver"></div>
+                                    <div class="bulb silver"></div><div class="bulb silver"></div><div class="bulb silver"></div>
+                                    <div class="bulb silver"></div><div class="bulb silver"></div><div class="bulb silver"></div>
+                                </div>
+                                <div class="game-screen-stacker">
+                                    <div class="prize-banner major-banner">MAJOR PRIZE</div>
+                                    <div class="prize-banner minor-banner">MINOR PRIZE</div>
+                                    <div id="stacker-board"></div>
+                                    <div id="stacker-overlay" class="hidden status-overlay">
+                                        <div class="text-center bg-black/80 p-4 rounded border border-red-500">
+                                            <h1 id="stacker-msg" class="text-lg text-red-500 mb-2 font-[Press_Start_2P]">GAME OVER</h1>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="side-column">
+                                    <div class="bulb gold"></div><div class="bulb gold"></div>
+                                    <div class="bulb silver"></div><div class="bulb silver"></div><div class="bulb silver"></div>
+                                    <div class="bulb silver"></div><div class="bulb silver"></div><div class="bulb silver"></div>
+                                    <div class="bulb silver"></div><div class="bulb silver"></div><div class="bulb silver"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-2 text-center">
+                            <button id="btn-stacker-action" class="arcade-btn-small">START GAME</button>
+                        </div>
+                    </div>
+
+                    <!-- TIC TAC TOE VIEW -->
+                    <div id="game-tictactoe-view" class="game-view hidden flex flex-col items-center justify-center h-full">
+                        <div class="bg-gray-900 p-8 rounded-xl border-2 border-blue-500/30 shadow-[0_0_30px_rgba(59,130,246,0.2)]">
+                            <div class="ttt-board grid grid-cols-3 gap-2 mb-6" id="ttt-board"></div>
+                            <div class="text-center">
+                                <div id="ttt-status" class="text-xl font-mono text-white font-bold mb-4">YOUR TURN</div>
+                                <button id="btn-ttt-reset" class="px-6 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-[Press_Start_2P] rounded transition">RESTART</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SNAKE VIEW (Dengan Logo Baru) -->
+                    <div id="game-snake-view" class="game-view hidden flex flex-col items-center justify-center h-full">
+                        
+                        <!-- Logo Snake -->
+                        <div class="flex items-center gap-3 mb-4 animate-pulse">
+                            <i class="fas fa-worm text-4xl text-green-500"></i>
+                            <div class="text-left">
+                                <h2 class="text-2xl font-[Press_Start_2P] text-green-400 leading-none">NEON</h2>
+                                <h2 class="text-2xl font-[Press_Start_2P] text-white leading-none">SNAKE</h2>
+                            </div>
+                        </div>
+
+                        <div class="relative">
+                            <canvas id="snake-canvas" width="400" height="400" class="bg-black border-4 border-green-600 shadow-[0_0_20px_rgba(34,197,94,0.3)] rounded-lg"></canvas>
+                            <div class="absolute top-2 left-2 text-white font-mono text-xs bg-black/50 px-2 rounded">
+                                SCORE: <span id="snake-score" class="text-green-400 font-bold">0</span>
+                            </div>
+                        </div>
+                        <div class="mt-6 text-center">
+                            <p class="text-[10px] text-gray-500 mb-2 font-mono">ARROWS TO MOVE</p>
+                            <button id="btn-snake-start" class="px-6 py-3 bg-green-700 hover:bg-green-600 text-white text-xs font-[Press_Start_2P] rounded transition">START GAME</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- BAGIAN KANAN: SIDE PANEL -->
+        <div class="w-full md:w-80 flex flex-col gap-4 sticky top-4">
+            
+            <div class="bg-[#111] border border-[#333] rounded-xl p-6 shadow-xl relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-yellow-500 via-red-500 to-purple-500"></div>
+                
+                <div class="flex items-center gap-4 mb-6">
+                    <div class="w-16 h-16 rounded-lg bg-gradient-to-br from-gray-800 to-black border border-gray-600 flex items-center justify-center text-3xl shadow-inner">
+                        👾
+                    </div>
+                    <div>
+                        <!-- ID PENTING: profile-username -->
+                        <h2 id="profile-username" class="text-white font-bold font-mono tracking-wide">LOADING...</h2>
+                        <span class="text-[10px] text-green-400 font-mono flex items-center gap-1">
+                            <span class="w-2 h-2 rounded-full bg-green-500"></span> ONLINE
+                        </span>
+                    </div>
+                </div>
+
+                <div class="space-y-3 border-t border-gray-800 pt-4">
+                    <div class="flex justify-between text-xs font-mono">
+                        <span class="text-gray-500">ID</span>
+                        <span id="profile-id" class="text-gray-300">#USER-....</span>
+                    </div>
+                    <div class="flex justify-between text-xs font-mono">
+                        <span class="text-gray-500">CREDITS</span>
+                        <span class="text-yellow-400">∞ FREE PLAY</span>
+                    </div>
+                </div>
+
+                <a href="logout.php" class="mt-6 block w-full py-3 bg-[#222] hover:bg-red-900/30 text-center text-xs text-gray-400 hover:text-red-400 font-mono rounded border border-[#333] hover:border-red-800 transition">
+                    LOGOUT SYSTEM
+                </a>
+            </div>
+
+            <div class="bg-[#0a0a0a] border border-[#222] rounded-xl p-4 text-center">
+                <p class="text-[10px] text-gray-600 font-mono mb-2">DEVELOPED BY</p>
+                <h3 class="text-yellow-500 font-bold font-mono text-sm tracking-widest glow-text">NOVAL ABDILLAH</h3>
+                <p class="text-[9px] text-gray-500 mt-1">UBHARA JAYA • F1A4</p>
+            </div>
+
+        </div>
+    </div>
+    
+    <script src="game_engine.js"></script>
+</body>
+</html>

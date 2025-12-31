@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REGISTER - ARCADE HUB</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-[#050505] min-h-screen flex items-center justify-center overflow-hidden relative">
+
+    <div class="crt-overlay fixed inset-0 z-50"></div>
+    <div class="fixed inset-0 z-0 opacity-20 pointer-events-none" 
+         style="background-image: linear-gradient(#111 1px, transparent 1px), linear-gradient(90deg, #111 1px, transparent 1px); background-size: 20px 20px;">
+    </div>
+
+    <div class="retro-card w-full max-w-md p-8 rounded-lg z-10 mx-4 border-2 border-[#222]">
+        
+        <div class="text-center mb-8 relative">
+            <h1 class="text-2xl font-[Press_Start_2P] text-blue-400 mb-2 leading-relaxed drop-shadow-[0_0_10px_rgba(59,130,246,0.5)]">
+                NEW<span class="text-white">PLAYER</span>
+            </h1>
+            <p class="text-blue-500 font-mono text-xs tracking-[0.1em] mt-2">> CREATE PROFILE_</p>
+        </div>
+        
+        <form id="register-form" class="space-y-5">
+            <div class="group">
+                <label class="block text-gray-500 text-[10px] font-mono mb-1 tracking-wider group-focus-within:text-blue-500 transition-colors">CHOOSE USERNAME</label>
+                <input type="text" id="username" placeholder="PLAYER1" required 
+                    class="retro-input w-full p-3 rounded text-sm placeholder-opacity-50 focus:border-blue-500 focus:text-blue-400">
+            </div>
+            
+            <div class="group">
+                <label class="block text-gray-500 text-[10px] font-mono mb-1 tracking-wider group-focus-within:text-blue-500 transition-colors">SET PASSWORD</label>
+                <input type="password" id="password" placeholder="******" required 
+                    class="retro-input w-full p-3 rounded text-sm placeholder-opacity-50 focus:border-blue-500 focus:text-blue-400">
+            </div>
+
+            <button type="submit" id="btn-submit" class="retro-btn w-full py-4 rounded font-bold tracking-widest mt-4" style="background: linear-gradient(180deg, #3b82f6, #1d4ed8); border-bottom-color: #1e3a8a;">
+                REGISTER
+            </button>
+        </form>
+
+        <div id="msg-box" class="hidden mt-4 p-3 bg-blue-900/30 border border-blue-800 text-blue-300 text-xs font-mono text-center rounded"></div>
+
+        <div class="mt-8 text-center pt-4 border-t border-[#222]">
+            <p class="text-gray-500 text-xs font-mono">ALREADY HAVE ACCOUNT?</p>
+            <a href="login.html" class="inline-block mt-2 text-blue-400 hover:text-blue-300 text-xs font-[Press_Start_2P] hover:underline decoration-dashed decoration-blue-600">
+                < BACK TO LOGIN
+            </a>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('register-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const btn = document.getElementById('btn-submit');
+            const msgBox = document.getElementById('msg-box');
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+
+            btn.disabled = true;
+            btn.textContent = 'SAVING DATA...';
+            msgBox.classList.add('hidden');
+
+            try {
+                const res = await fetch('register.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: user, password: pass })
+                });
+
+                const data = await res.json();
+
+                if (data.status === 'success') {
+                    btn.textContent = 'SUCCESS!';
+                    msgBox.className = "mt-4 p-3 bg-green-900/30 border border-green-800 text-green-400 text-xs font-mono text-center rounded";
+                    msgBox.textContent = data.message;
+                    msgBox.classList.remove('hidden');
+                    
+                    setTimeout(() => { window.location.href = 'login.html'; }, 2000);
+                } else {
+                    throw new Error(data.message);
+                }
+            } catch (err) {
+                btn.disabled = false;
+                btn.textContent = 'REGISTER';
+                msgBox.className = "mt-4 p-3 bg-red-900/30 border border-red-800 text-red-400 text-xs font-mono text-center rounded";
+                msgBox.textContent = err.message;
+                msgBox.classList.remove('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
